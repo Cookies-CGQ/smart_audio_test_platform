@@ -1,0 +1,20 @@
+# Linux 测试电脑需要访问真实串口、声卡时叠加使用：
+# docker compose -f docker-compose.yml -f docker-compose.hardware.yml up -d --build
+#
+# 说明：
+# - privileged + /dev 映射是为了让容器能看到 USB 串口和 ALSA 声卡。
+# - 这是测试工位单机部署方案，不建议暴露到公网。
+# - Windows / macOS Docker Desktop 对宿主机声卡、COM 口透传有限；如需稳定硬件访问，优先用 Linux 测试机或继续使用本机 Python 方式运行后端。
+services:
+  backend:
+    privileged: true
+    volumes:
+      - ./runtime/data:/app/data
+      - ./runtime/storage:/app/storage
+      - /dev:/dev
+    group_add:
+      - audio
+      - dialout
+    environment:
+      ALSA_CARD: ${ALSA_CARD:-}
+      PULSE_SERVER: ${PULSE_SERVER:-}
